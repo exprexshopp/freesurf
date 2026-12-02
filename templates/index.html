@@ -39,7 +39,7 @@
       --red-border: #fecdd3;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -82,7 +82,6 @@
       gap: 8px;
       font-weight: 700;
       font-size: 1.05rem;
-      color: var(--text);
       letter-spacing: -0.01em;
     }
 
@@ -126,7 +125,7 @@
       color: var(--text);
       text-decoration: none;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-link:hover {
@@ -144,7 +143,6 @@
       background: var(--red-soft);
       border: 1px solid var(--red-border);
       border-left: 4px solid var(--red);
-      color: var(--text);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 16px;
@@ -164,7 +162,6 @@
       font-size: 1.38rem;
       line-height: 1.25;
       letter-spacing: -0.02em;
-      color: var(--text);
     }
 
     .subtitle {
@@ -182,7 +179,6 @@
       background: var(--green-soft);
       border: 1px solid var(--green-border);
       font-size: 0.88rem;
-      color: var(--text);
     }
 
     .counter strong {
@@ -194,7 +190,6 @@
     h2 {
       margin: 0 0 12px;
       font-size: 1.06rem;
-      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -206,7 +201,6 @@
       height: 16px;
       border-radius: 4px;
       background: var(--red);
-      display: inline-block;
       flex-shrink: 0;
     }
 
@@ -221,7 +215,6 @@
     label {
       font-weight: 600;
       font-size: 0.9rem;
-      color: var(--text);
     }
 
     textarea {
@@ -306,7 +299,6 @@
     ol {
       margin: 0;
       padding-left: 20px;
-      color: var(--text);
     }
 
     ol li {
@@ -314,7 +306,6 @@
       font-size: 0.92rem;
     }
 
-    /* Mise en forme dédiée aux liens WhatsApp / communauté */
     .community-links {
       display: flex;
       flex-direction: column;
@@ -373,31 +364,21 @@
     }
 
     @media (min-width: 560px) {
-      .container {
-        padding: 24px 18px 48px;
-      }
+      .container { padding: 24px 18px 48px; }
       header {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
         padding: 12px 18px;
       }
-      .card {
-        padding: 22px;
-        margin-bottom: 16px;
-      }
-      h1 {
-        font-size: 1.52rem;
-      }
+      .card { padding: 22px; margin-bottom: 16px; }
+      h1 { font-size: 1.52rem; }
       .actions {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
       }
-      button.primary {
-        width: auto;
-        padding: 10px 20px;
-      }
+      button.primary { width: auto; padding: 10px 20px; }
       .community-links {
         flex-direction: row;
         flex-wrap: wrap;
@@ -444,7 +425,7 @@
           <label for="keys">{{ s.form_field_label }}</label>
           <button type="button" class="btn-link" id="pasteBtn">{{ s.paste_btn_label }}</button>
         </div>
-        <textarea id="keys" name="keys" placeholder="Collez une cle par ligne..."></textarea>
+        <textarea id="keys" name="keys" placeholder="Collez une clé par ligne..."></textarea>
         <div class="hint">{{ s.key_hint }}</div>
 
         <div class="actions">
@@ -480,7 +461,7 @@
             </a>
           {% endif %}
           {% if s.backup_group_url %}
-            <a class="btn-link whatsapp-secondary" href="{{ s.backup_group_url }}" target="_blank" rel="noopener">
+            <a class="btn-link" href="{{ s.backup_group_url }}" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                 <polyline points="15 3 21 3 21 9"/>
@@ -511,7 +492,7 @@
       try {
         const text = await navigator.clipboard.readText();
         const ta = document.getElementById("keys");
-        ta.value = ta.value ? ta.value.trimEnd() + "\n" + text.trim() : text.trim();
+        ta.value = ta.value ? `${ta.value.trimEnd()}\n${text.trim()}` : text.trim();
       } catch (_) {}
     });
 
@@ -520,8 +501,10 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       fb.className = "feedback";
-      const body = new URLSearchParams(new FormData(form));
-      const res = await fetch(form.action, { method: "POST", body });
+      const res = await fetch(form.action, {
+        method: "POST",
+        body: new URLSearchParams(new FormData(form))
+      });
       const data = await res.json();
       if (!data.ok) {
         fb.textContent = data.error || "Erreur lors de l'envoi.";
@@ -531,7 +514,7 @@
       if (typeof data.displayed_count !== "undefined") {
         document.getElementById("displayedCount").textContent = data.displayed_count;
       }
-      fb.textContent = `Cles ajoutees : ${data.count} · Doublons ignores : ${data.skipped_duplicates} · Invalides : ${data.invalid_count}`;
+      fb.textContent = `Clés ajoutées : ${data.count} · Doublons ignorés : ${data.skipped_duplicates} · Invalides : ${data.invalid_count}`;
       fb.classList.add("ok");
       document.getElementById("keys").value = "";
     });

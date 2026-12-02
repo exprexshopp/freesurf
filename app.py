@@ -10,9 +10,6 @@ from flask import (
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 
-# ------------------------------------------------------------------
-# Configuration & Compatibilité Vercel (/tmp vs local)
-# ------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
 DATA_DIR = "/tmp/freesurf_data" if IS_VERCEL else os.path.join(BASE_DIR, "data")
@@ -28,10 +25,10 @@ ADMIN_PASS_HASH = generate_password_hash(
 )
 
 DEFAULT_SETTINGS = {
-    "site_name": "FreeSurf.online",
+    "site_name": "FreeSurf.community",
     "group_badge_label": "Groupe",
     "theme_mode": "light",
-    "counter_mode": "auto",  # "auto" (base + offset) ou "manual"
+    "counter_mode": "auto",
     "counter_offset": "282",
     "counter_manual_value": "282",
     "counter_suffix": "clés enregistrées",
@@ -64,7 +61,7 @@ DEFAULT_SETTINGS = {
     "community_subtitle": (
         "Rejoignez le groupe pour recevoir les configurations et l'assistance."
     ),
-    "community_btn_label": "Rejoindre FreeSurf.online",
+    "community_btn_label": "Rejoindre FreeSurf.community",
     "whatsapp_url": "https://chat.whatsapp.com/",
     "backup_group_url": "",
     "announcement_enabled": "0",
@@ -73,9 +70,6 @@ DEFAULT_SETTINGS = {
 }
 
 
-# ------------------------------------------------------------------
-# Base de données
-# ------------------------------------------------------------------
 def get_db():
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
@@ -114,10 +108,9 @@ def get_settings():
     init_db()
     settings = dict(DEFAULT_SETTINGS)
     with get_db() as con:
-        rows = con.execute("SELECT key, value FROM settings").fetchall()
-        for r in rows:
+        for r in con.execute("SELECT key, value FROM settings").fetchall():
             settings[r["key"]] = r["value"]
-    if settings.get("theme_mode") not in ("light", "dark"):
+    if settings.get("theme_mode") not in ("light", "soft"):
         settings["theme_mode"] = "light"
     return settings
 
@@ -136,8 +129,7 @@ def save_settings(updates: dict):
 
 
 def compute_displayed_count(settings, db_count):
-    mode = settings.get("counter_mode", "auto")
-    if mode == "manual":
+    if settings.get("counter_mode", "auto") == "manual":
         try:
             return int(settings.get("counter_manual_value", "0"))
         except ValueError:
@@ -153,9 +145,6 @@ def utc_now_iso(timespec="seconds"):
     return datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec=timespec)
 
 
-# ------------------------------------------------------------------
-# Décorateur : accès admin uniquement
-# ------------------------------------------------------------------
 def login_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
@@ -165,15 +154,11 @@ def login_required(f):
     return wrapper
 
 
-# ------------------------------------------------------------------
-# Routes publiques
-# ------------------------------------------------------------------
 @app.route("/", methods=["GET"])
 def index():
     settings = get_settings()
     with get_db() as con:
         db_count = con.execute("SELECT COUNT(*) FROM submissions").fetchone()[0]
-    displayed_count = compute_displayed_count(settings, db_count)
     steps = [
         line.strip()
         for line in settings.get("guide_steps", "").splitlines()
@@ -182,7 +167,7 @@ def index():
     return render_template(
         "index.html",
         s=settings,
-        displayed_count=displayed_count,
+        displayed_count=compute_displayed_count(settings, db_count),
         steps=steps
     )
 
@@ -249,19 +234,15 @@ def submit():
         con.commit()
         db_count = con.execute("SELECT COUNT(*) FROM submissions").fetchone()[0]
 
-    displayed_count = compute_displayed_count(settings, db_count)
     return {
         "ok": True,
         "count": inserted,
         "skipped_duplicates": skipped_duplicates,
         "invalid_count": len(invalid_keys),
-        "displayed_count": displayed_count
+        "displayed_count": compute_displayed_count(settings, db_count)
     }
 
 
-# ------------------------------------------------------------------
-# Authentification admin
-# ------------------------------------------------------------------
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("admin"):
@@ -285,9 +266,6 @@ def logout():
     return redirect(url_for("login"))
 
 
-# ------------------------------------------------------------------
-# Espace admin : Clés + Configuration du portail
-# ------------------------------------------------------------------
 @app.route("/admin", methods=["GET"])
 @login_required
 def admin():
@@ -298,25 +276,22 @@ def admin():
     with get_db() as con:
         if q:
             rows = con.execute(
-                "SELECT * FROM submissions WHERE public_key LIKE ? "
-                "ORDER BY id DESC", (f"%{q}%",)
+                "SELECT * FROM submissions WHERE public_key LIKE ? ORDER BY id DESC",
+                (f"%{q}%",)
             ).fetchall()
         else:
-            rows = con.execute(
-                "SELECT * FROM submissions ORDER BY id DESC"
-            ).fetchall()
+            rows = con.execute("SELECT * FROM submissions ORDER BY id DESC").fetchall()
         total = con.execute("SELECT COUNT(*) FROM submissions").fetchone()[0]
         unique_keys = con.execute(
             "SELECT COUNT(DISTINCT public_key) FROM submissions"
         ).fetchone()[0]
 
-    displayed_count = compute_displayed_count(settings, total)
     return render_template(
         "admin.html",
         rows=rows,
         total=total,
         unique_keys=unique_keys,
-        displayed_count=displayed_count,
+        displayed_count=compute_displayed_count(settings, total),
         q=q,
         tab=tab,
         s=settings,
@@ -328,11 +303,11 @@ def admin():
 @login_required
 def update_settings():
     theme_val = request.form.get("theme_mode", "light").strip()
-    if theme_val not in ("light", "dark"):
+    if theme_val not in ("light", "soft"):
         theme_val = "light"
 
     updates = {
-        "site_name": request.form.get("site_name", "FreeSurf.online").strip() or "FreeSurf.online",
+        "site_name": request.form.get("site_name", "FreeSurf.community").strip() or "FreeSurf.community",
         "group_badge_label": request.form.get("group_badge_label", "Groupe").strip(),
         "theme_mode": theme_val,
         "counter_mode": request.form.get("counter_mode", "auto").strip(),
@@ -385,21 +360,16 @@ def delete_key(key_id):
     return redirect(url_for("admin", tab="keys"))
 
 
-# ------------------------------------------------------------------
-# Export .txt & Backup JSON config
-# ------------------------------------------------------------------
 @app.route("/admin/export")
 @login_required
 def export_txt():
     with get_db() as con:
-        rows = con.execute(
-            "SELECT * FROM submissions ORDER BY id ASC"
-        ).fetchall()
+        rows = con.execute("SELECT * FROM submissions ORDER BY id ASC").fetchall()
 
     now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
     lines = [
         "=" * 50,
-        "EXPORT FREESURF - Liste des clés publiques",
+        "EXPORT FREESURF COMMUNITY - Liste des clés publiques",
         f"Généré le : {now_utc.isoformat(timespec='seconds')} UTC",
         f"Nombre d'enregistrements : {len(rows)}",
         "=" * 50,
@@ -415,11 +385,10 @@ def export_txt():
             "-" * 50,
         ]
 
-    content = "\n".join(lines)
-    filename = f"freesurf_export_{now_utc.strftime('%Y%m%d_%H%M%S')}.txt"
+    filename = f"freesurf_community_export_{now_utc.strftime('%Y%m%d_%H%M%S')}.txt"
     tmp_path = os.path.join(DATA_DIR, filename)
     with open(tmp_path, "w", encoding="utf-8") as f:
-        f.write(content)
+        f.write("\n".join(lines))
 
     return send_file(
         tmp_path, as_attachment=True,
@@ -432,7 +401,7 @@ def export_txt():
 def export_config():
     settings = get_settings()
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    filename = f"freesurf_config_{stamp}.json"
+    filename = f"freesurf_community_config_{stamp}.json"
     tmp_path = os.path.join(DATA_DIR, filename)
     with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(settings, f, ensure_ascii=False, indent=2)
@@ -442,6 +411,5 @@ def export_config():
     )
 
 
-# ------------------------------------------------------------------
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
