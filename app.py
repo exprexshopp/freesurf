@@ -1,7 +1,7 @@
 import json
 import os
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from functools import wraps
 
 from flask import (
@@ -35,7 +35,10 @@ DEFAULT_SETTINGS = {
     "counter_manual_value": "282",
     "counter_suffix": "clés enregistrées",
     "hero_title": "Ajoutez votre clé NPV Tunnel",
-    "hero_subtitle": "Collez une ou plusieurs clés publiques ci-dessous. Chaque clé est vérifiée, puis ajoutée automatiquement à la liste de la communauté.",
+    "hero_subtitle": (
+        "Collez une ou plusieurs clés publiques ci-dessous. Chaque clé est vérifiée, "
+        "puis ajoutée automatiquement à la liste de la communauté."
+    ),
     "form_section_title": "Formulaire d'enregistrement",
     "form_field_label": "Vos clés publiques NPV",
     "paste_btn_label": "Coller",
@@ -44,7 +47,10 @@ DEFAULT_SETTINGS = {
     "allow_duplicates": "0",
     "key_hint": "Une clé = 44 caractères, copiée depuis « My public key »",
     "submit_btn_label": "Enregistrer ma clé",
-    "security_note": "Seules vos clés publiques sont demandées. Elles ne donnent accès à aucun compte.",
+    "security_note": (
+        "Seules vos clés publiques sont demandées. "
+        "Elles ne donnent accès à aucun compte."
+    ),
     "guide_title": "Comment trouver ma clé ?",
     "guide_steps": (
         "Ouvrez l'application NPV Tunnel\n"
@@ -54,7 +60,9 @@ DEFAULT_SETTINGS = {
     ),
     "community_enabled": "1",
     "community_title": "Pas encore dans la communauté ?",
-    "community_subtitle": "Rejoignez le groupe pour recevoir les configurations et l'assistance.",
+    "community_subtitle": (
+        "Rejoignez le groupe pour recevoir les configurations et l'assistance."
+    ),
     "community_btn_label": "Rejoindre FreeSurf.online",
     "whatsapp_url": "https://chat.whatsapp.com/",
     "backup_group_url": "",
@@ -62,6 +70,7 @@ DEFAULT_SETTINGS = {
     "announcement_text": "",
     "footer_text": "© 2026 FreeSurf.online — vos clés servent uniquement à la communauté."
 }
+
 
 # ------------------------------------------------------------------
 # Base de données
@@ -137,6 +146,10 @@ def compute_displayed_count(settings, db_count):
     return db_count + offset
 
 
+def utc_now_iso(timespec="seconds"):
+    return datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec=timespec)
+
+
 # ------------------------------------------------------------------
 # Décorateur : accès admin uniquement
 # ------------------------------------------------------------------
@@ -178,7 +191,7 @@ def submit():
     if not raw:
         return {"ok": False, "error": "Aucune clé fournie."}, 400
 
-    lines = [l.strip() for l in raw.splitlines() if l.strip()]
+    lines = [line.strip() for line in raw.splitlines() if line.strip()]
     if not lines:
         return {"ok": False, "error": "Aucune clé valide détectée."}, 400
 
@@ -201,10 +214,13 @@ def submit():
     if not valid_keys:
         return {
             "ok": False,
-            "error": f"Aucune clé valide : chaque clé doit contenir exactement {expected_len} caractères."
+            "error": (
+                f"Aucune clé valide : chaque clé doit contenir "
+                f"exactement {expected_len} caractères."
+            )
         }, 400
 
-    now = datetime.utcnow().isoformat(timespec="seconds")
+    now = utc_now_iso(timespec="seconds")
     ip = request.headers.get("X-Forwarded-For", request.remote_addr or "")
     ua = request.headers.get("User-Agent", "")[:300]
 
@@ -372,10 +388,11 @@ def export_txt():
             "SELECT * FROM submissions ORDER BY id ASC"
         ).fetchall()
 
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
     lines = [
         "==================================================",
         " EXPORT FREESURF — Liste des clés publiques",
-        f" Généré le : {datetime.utcnow().isoformat(timespec='seconds')} UTC",
+        f" Généré le : {now_utc.isoformat(timespec='seconds')} UTC",
         f" Nombre d'enregistrements : {len(rows)}",
         "==================================================",
         ""
@@ -390,9 +407,8 @@ def export_txt():
             "-" * 50,
         ]
 
-    content = "
-".join(lines)
-    filename = f"freesurf_export_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt"
+    content = "\n".join(lines)
+    filename = f"freesurf_export_{now_utc.strftime('%Y%m%d_%H%M%S')}.txt"
     tmp_path = os.path.join(DATA_DIR, filename)
     with open(tmp_path, "w", encoding="utf-8") as f:
         f.write(content)
@@ -407,7 +423,8 @@ def export_txt():
 @login_required
 def export_config():
     settings = get_settings()
-    filename = f"freesurf_config_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    filename = f"freesurf_config_{stamp}.json"
     tmp_path = os.path.join(DATA_DIR, filename)
     with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(settings, f, ensure_ascii=False, indent=2)
