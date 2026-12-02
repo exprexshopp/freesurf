@@ -13,7 +13,13 @@ from werkzeug.security import generate_password_hash, check_password_hash
 # Configuration
 # ------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
+
+# Sur Vercel le filesystem est en lecture seule → on utilise /tmp
+if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+    DATA_DIR = "/tmp/freesurf_data"
+else:
+    DATA_DIR = os.path.join(BASE_DIR, "data")
+
 DB_PATH = os.path.join(DATA_DIR, "freesurf.db")
 os.makedirs(DATA_DIR, exist_ok=True)
 
