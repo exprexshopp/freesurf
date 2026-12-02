@@ -69,7 +69,7 @@ DEFAULT_SETTINGS = {
     "backup_group_url": "",
     "announcement_enabled": "0",
     "announcement_text": "",
-    "footer_text": "© 2026 FreeSurf.online · Vos clés servent uniquement à la communauté."
+    "footer_text": "© 2026 FreeSurf.community · Vos clés servent uniquement à la communauté."
 }
 
 
