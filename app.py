@@ -30,6 +30,7 @@ ADMIN_PASS_HASH = generate_password_hash(
 DEFAULT_SETTINGS = {
     "site_name": "FreeSurf.online",
     "group_badge_label": "Groupe",
+    "theme_mode": "light",
     "counter_mode": "auto",  # "auto" (base + offset) ou "manual"
     "counter_offset": "282",
     "counter_manual_value": "282",
@@ -56,7 +57,7 @@ DEFAULT_SETTINGS = {
         "Ouvrez l'application NPV Tunnel\n"
         "Touchez More dans le menu\n"
         "Touchez My public key\n"
-        "Copiez la clé, puis collez-la ici — une ligne par clé si vous en avez plusieurs"
+        "Copiez la clé, puis collez-la ici (une ligne par clé si vous en avez plusieurs)"
     ),
     "community_enabled": "1",
     "community_title": "Pas encore dans la communauté ?",
@@ -68,7 +69,7 @@ DEFAULT_SETTINGS = {
     "backup_group_url": "",
     "announcement_enabled": "0",
     "announcement_text": "",
-    "footer_text": "© 2026 FreeSurf.online — vos clés servent uniquement à la communauté."
+    "footer_text": "© 2026 FreeSurf.online · Vos clés servent uniquement à la communauté."
 }
 
 
@@ -116,6 +117,8 @@ def get_settings():
         rows = con.execute("SELECT key, value FROM settings").fetchall()
         for r in rows:
             settings[r["key"]] = r["value"]
+    if settings.get("theme_mode") not in ("light", "dark"):
+        settings["theme_mode"] = "light"
     return settings
 
 
@@ -324,9 +327,14 @@ def admin():
 @app.route("/admin/settings", methods=["POST"])
 @login_required
 def update_settings():
+    theme_val = request.form.get("theme_mode", "light").strip()
+    if theme_val not in ("light", "dark"):
+        theme_val = "light"
+
     updates = {
         "site_name": request.form.get("site_name", "FreeSurf.online").strip() or "FreeSurf.online",
         "group_badge_label": request.form.get("group_badge_label", "Groupe").strip(),
+        "theme_mode": theme_val,
         "counter_mode": request.form.get("counter_mode", "auto").strip(),
         "counter_offset": request.form.get("counter_offset", "0").strip() or "0",
         "counter_manual_value": request.form.get("counter_manual_value", "282").strip() or "0",
@@ -390,11 +398,11 @@ def export_txt():
 
     now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
     lines = [
-        "==================================================",
-        " EXPORT FREESURF — Liste des clés publiques",
-        f" Généré le : {now_utc.isoformat(timespec='seconds')} UTC",
-        f" Nombre d'enregistrements : {len(rows)}",
-        "==================================================",
+        "=" * 50,
+        "EXPORT FREESURF - Liste des clés publiques",
+        f"Généré le : {now_utc.isoformat(timespec='seconds')} UTC",
+        f"Nombre d'enregistrements : {len(rows)}",
+        "=" * 50,
         ""
     ]
     for r in rows:
