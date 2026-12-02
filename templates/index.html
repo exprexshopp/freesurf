@@ -3,94 +3,158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FreeSurf — Rejoindre la communauté</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<title>{{ s.site_name }} — Communauté NPV Tunnel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0E1116;--card:#161B22;--accent:#00E5C0;--accent2:#7C5CFF;
-        --text:#E6EDF3;--muted:#8B949E;--border:#21262D}
+  :root{--bg:#0B0F17;--card:#131A26;--card2:#0E141E;--accent:#00E5C0;--accent2:#7C5CFF;
+        --text:#EDF2F7;--muted:#8B97A8;--border:#222C3D;--danger:#FF6B6B}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',sans-serif;background:radial-gradient(circle at 50% -10%,#1a2340 0%,var(--bg) 60%);
-       color:var(--text);min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px}
-  .card{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);
-        border-radius:18px;padding:26px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  .badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);
-         background:rgba(0,229,192,.1);border:1px solid rgba(0,229,192,.3);
-         padding:4px 10px;border-radius:999px;margin-bottom:14px}
-  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  body{font-family:'Inter',sans-serif;background:radial-gradient(circle at 50% -10%,#192542 0%,var(--bg) 62%);
+       color:var(--text);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 36px}
+  .shell{width:100%;max-width:480px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+  .brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .group-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(0,229,192,.09);
+              border:1px solid rgba(0,229,192,.28);border-radius:999px;padding:6px 12px;font-size:12px}
+  .group-pill .tag{color:var(--accent);font-weight:700;text-transform:uppercase;font-size:10.5px;letter-spacing:.4px}
+  .group-pill .count{font-weight:800;color:var(--text);font-size:13px}
+  .group-pill .suffix{color:var(--muted)}
+  .announce{background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.4);color:#D9D2FF;
+            padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px 20px;
+        box-shadow:0 24px 60px rgba(0,0,0,.45);margin-bottom:14px}
   h1{font-size:22px;font-weight:800;line-height:1.25;margin-bottom:8px}
-  h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));
-          -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .sub{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:18px}
-  label{display:block;font-size:11px;font-weight:600;color:var(--muted);
-        margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
-  textarea{width:100%;min-height:88px;background:#0D1117;border:1px solid var(--border);
-           border-radius:12px;padding:12px;color:var(--text);
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.55;margin-bottom:18px}
+  .section-tag{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);
+               text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+  .label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .label-row label{font-size:12px;font-weight:600;color:var(--text)}
+  .btn-paste{background:rgba(0,229,192,.12);border:1px solid rgba(0,229,192,.35);color:var(--accent);
+             font-size:12px;font-weight:700;padding:5px 11px;border-radius:8px;cursor:pointer;transition:opacity .2s}
+  .btn-paste:hover{opacity:.85}
+  textarea{width:100%;min-height:96px;background:var(--card2);border:1px solid var(--border);
+           border-radius:13px;padding:12px;color:var(--text);
            font-family:'JetBrains Mono',monospace;font-size:12.5px;resize:vertical;outline:none;
            transition:border-color .2s,box-shadow .2s}
   textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,192,.12)}
-  button{width:100%;margin-top:14px;padding:13px;border:none;border-radius:12px;
-         font-family:'Inter',sans-serif;font-weight:700;font-size:14.5px;cursor:pointer;
-         color:#04120F;background:linear-gradient(90deg,var(--accent),var(--accent2));
-         transition:opacity .2s,transform .1s}
-  button:hover{opacity:.92}button:active{transform:scale(.985)}
+  .hint{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.4}
+  .error-msg{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;
+             background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4);color:#FFA6A6;font-size:12.5px}
+  .btn-submit{width:100%;margin-top:14px;padding:13.5px;border:none;border-radius:13px;
+              font-family:'Inter',sans-serif;font-weight:800;font-size:14.5px;cursor:pointer;
+              color:#04120F;background:linear-gradient(90deg,var(--accent),var(--accent2));
+              transition:opacity .2s,transform .1s}
+  .btn-submit:hover{opacity:.93}
+  .btn-submit:active{transform:scale(.99)}
+  .sec-note{margin-top:12px;font-size:12px;color:var(--muted);text-align:center;line-height:1.45}
   .steps{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
-  .steps h2{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+  .steps h2{font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
   .steps ol{list-style:none;counter-reset:step}
-  .steps li{counter-increment:step;position:relative;padding-left:32px;
-            margin-bottom:9px;font-size:13px;line-height:1.4}
+  .steps li{counter-increment:step;position:relative;padding-left:32px;margin-bottom:10px;font-size:13px;line-height:1.45;color:#DCE4EE}
   .steps li::before{content:counter(step);position:absolute;left:0;top:0;width:22px;height:22px;
-                    display:grid;place-items:center;background:rgba(124,92,255,.15);
+                    display:grid;place-items:center;background:rgba(124,92,255,.16);
                     border:1px solid rgba(124,92,255,.4);color:var(--accent2);
                     border-radius:7px;font-size:11px;font-weight:700}
-  .foot{margin-top:16px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5}
-  .overlay{position:fixed;inset:0;background:rgba(6,9,13,.7);backdrop-filter:blur(6px);
+  .community-card{background:linear-gradient(145deg,rgba(0,229,192,.08),rgba(124,92,255,.09));
+                  border:1px solid rgba(0,229,192,.25);border-radius:18px;padding:20px;text-align:center;margin-bottom:16px}
+  .community-card h3{font-size:16px;font-weight:800;margin-bottom:6px}
+  .community-card p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+  .btn-join{display:inline-block;width:100%;padding:12.5px 16px;border-radius:12px;text-decoration:none;
+            font-weight:800;font-size:14px;color:#04120F;background:var(--accent);transition:opacity .2s}
+  .btn-join:hover{opacity:.9}
+  .btn-backup{display:inline-block;margin-top:9px;font-size:12px;color:var(--muted);text-decoration:underline}
+  footer{font-size:12px;color:var(--muted);text-align:center;line-height:1.5;padding:4px 8px}
+  .overlay{position:fixed;inset:0;background:rgba(6,9,13,.75);backdrop-filter:blur(6px);
            display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;
            opacity:0;pointer-events:none;transition:opacity .25s}
   .overlay.show{opacity:1;pointer-events:auto}
-  .confirm{width:100%;max-width:380px;background:var(--card);border:1px solid var(--border);
-           border-radius:18px;padding:32px 22px;text-align:center;
-           transform:translateY(20px) scale(.96);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .confirm{width:100%;max-width:390px;background:var(--card);border:1px solid var(--border);
+           border-radius:20px;padding:30px 22px;text-align:center;
+           transform:translateY(16px) scale(.97);transition:transform .3s ease}
   .overlay.show .confirm{transform:none}
-  .check{width:76px;height:76px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;
+  .check{width:72px;height:72px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;
          background:radial-gradient(circle,rgba(0,229,192,.22),transparent 70%)}
-  .check svg{width:56px;height:56px}
+  .check svg{width:52px;height:52px}
   .check circle{fill:none;stroke:var(--accent);stroke-width:4;stroke-dasharray:157;stroke-dashoffset:157}
   .check path{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;
               stroke-dasharray:36;stroke-dashoffset:36}
-  .overlay.show .check circle{animation:draw .5s .1s cubic-bezier(.2,.8,.2,1) forwards}
-  .overlay.show .check path{animation:draw .35s .55s cubic-bezier(.2,.8,.2,1) forwards}
+  .overlay.show .check circle{animation:draw .5s .1s forwards}
+  .overlay.show .check path{animation:draw .35s .5s forwards}
   @keyframes draw{to{stroke-dashoffset:0}}
   .confirm h2{font-size:19px;font-weight:800;margin-bottom:6px}
-  .confirm p{font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:18px}
-  .confirm a,.confirm button{display:inline-block;width:100%;padding:12px;border-radius:12px;
-    font-weight:700;font-size:14px;text-decoration:none;color:#04120F;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;cursor:pointer;margin-top:6px}
+  .confirm p{font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+  .confirm a,.confirm button{display:block;width:100%;padding:12px;border-radius:12px;
+    font-weight:700;font-size:14px;text-decoration:none;border:none;cursor:pointer;margin-top:8px}
+  .confirm a{color:#04120F;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .confirm button{background:var(--card2);color:var(--text);border:1px solid var(--border)}
 </style>
 </head>
 <body>
-<main class="card">
-  <span class="badge"><span class="dot"></span> Communauté FreeSurf</span>
-  <h1>Ajoutez votre <span>clé publique</span></h1>
-  <p class="sub">Collez une ou plusieurs clés. Chaque clé est vérifiée puis ajoutée à la liste.</p>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot"></span> {{ s.site_name }}</div>
+    <div class="group-pill">
+      {% if s.group_badge_label %}<span class="tag">{{ s.group_badge_label }}</span>{% endif %}
+      <span class="count" id="liveCount">{{ displayed_count }}</span>
+      <span class="suffix">{{ s.counter_suffix }}</span>
+    </div>
+  </header>
 
-  <form id="form">
-    <label for="keys">Clés publiques NPV Tunnel</label>
-    <textarea id="keys" placeholder="npv_pub_xxxxxx&#10;npv_pub_yyyyyy" required></textarea>
-    <button type="submit">Enregistrer ma clé</button>
-  </form>
+  {% if s.announcement_enabled == '1' and s.announcement_text %}
+  <div class="announce">{{ s.announcement_text }}</div>
+  {% endif %}
 
-  <section class="steps">
-    <h2>Comment trouver ma clé ?</h2>
-    <ol>
-      <li>Ouvrez l'application <strong>NPV Tunnel</strong></li>
-      <li>Touchez <strong>More</strong> dans le menu</li>
-      <li>Touchez <strong>My public key</strong></li>
-      <li>Copiez et collez — une ligne par clé</li>
-    </ol>
+  <main class="card">
+    <h1>{{ s.hero_title }}</h1>
+    <p class="sub">{{ s.hero_subtitle }}</p>
+
+    {% if s.form_section_title %}
+    <span class="section-tag">{{ s.form_section_title }}</span>
+    {% endif %}
+
+    <form id="form">
+      <div class="label-row">
+        <label for="keys">{{ s.form_field_label }}</label>
+        <button type="button" class="btn-paste" id="pasteBtn">{{ s.paste_btn_label }}</button>
+      </div>
+      <textarea id="keys" placeholder="Collez vos clés publiques ici (une par ligne)..." required></textarea>
+      {% if s.key_hint %}<p class="hint">{{ s.key_hint }}</p>{% endif %}
+      <div class="error-msg" id="errorBox"></div>
+      <button type="submit" class="btn-submit">{{ s.submit_btn_label }}</button>
+    </form>
+
+    {% if s.security_note %}
+    <p class="sec-note">{{ s.security_note }}</p>
+    {% endif %}
+
+    {% if steps %}
+    <section class="steps">
+      <h2>{{ s.guide_title }}</h2>
+      <ol>
+        {% for step in steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+  </main>
+
+  {% if s.community_enabled == '1' %}
+  <section class="community-card">
+    <h3>{{ s.community_title }}</h3>
+    <p>{{ s.community_subtitle }}</p>
+    {% if s.whatsapp_url %}
+    <a href="{{ s.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn-join">{{ s.community_btn_label }}</a>
+    {% endif %}
+    {% if s.backup_group_url %}
+    <a href="{{ s.backup_group_url }}" target="_blank" rel="noopener noreferrer" class="btn-backup">Lien de secours du groupe</a>
+    {% endif %}
   </section>
-  <p class="foot">Seules vos clés <strong>publiques</strong> sont demandées.</p>
-</main>
+  {% endif %}
+
+  <footer>{{ s.footer_text }}</footer>
+</div>
 
 <div class="overlay" id="overlay">
   <div class="confirm">
@@ -101,18 +165,43 @@
       </svg>
     </div>
     <h2>Clé enregistrée !</h2>
-    <p>Dernière étape : rejoignez le groupe pour recevoir votre configuration.</p>
-    <button onclick="document.getElementById('overlay').classList.remove('show')">Fermer</button>
+    <p id="confirmText">{{ s.community_subtitle }}</p>
+    {% if s.community_enabled == '1' and s.whatsapp_url %}
+    <a href="{{ s.whatsapp_url }}" target="_blank" rel="noopener noreferrer">{{ s.community_btn_label }}</a>
+    {% endif %}
+    <button type="button" onclick="document.getElementById('overlay').classList.remove('show')">Fermer</button>
   </div>
 </div>
 
 <script>
   const form = document.getElementById('form');
+  const keysInput = document.getElementById('keys');
+  const pasteBtn = document.getElementById('pasteBtn');
   const overlay = document.getElementById('overlay');
+  const errorBox = document.getElementById('errorBox');
+  const liveCount = document.getElementById('liveCount');
+  const confirmText = document.getElementById('confirmText');
+
+  if (pasteBtn) {
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          keysInput.value = keysInput.value ? keysInput.value.trim() + '\n' + text.trim() : text.trim();
+          keysInput.focus();
+        }
+      } catch (err) {
+        keysInput.focus();
+        errorBox.style.display = 'block';
+        errorBox.textContent = "Autorisez l'accès au presse-papiers ou collez manuellement dans le champ.";
+      }
+    });
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const keys = document.getElementById('keys').value.trim();
+    errorBox.style.display = 'none';
+    const keys = keysInput.value.trim();
     if (!keys) return;
 
     const res = await fetch('/submit', {
@@ -120,11 +209,20 @@
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       body: new URLSearchParams({keys})
     });
-    if (res.ok) {
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      if (liveCount && typeof data.displayed_count !== 'undefined') {
+        liveCount.textContent = data.displayed_count;
+      }
+      let msg = `${data.count} clé(s) ajoutée(s) avec succès.`;
+      if (data.skipped_duplicates > 0) msg += ` (${data.skipped_duplicates} doublon(s) ignoré(s))`;
+      if (data.invalid_count > 0) msg += ` (${data.invalid_count} invalide(s) ignorée(s))`;
+      confirmText.textContent = msg;
       overlay.classList.add('show');
       form.reset();
     } else {
-      alert("Erreur lors de l'enregistrement.");
+      errorBox.style.display = 'block';
+      errorBox.textContent = data.error || "Erreur lors de l'enregistrement.";
     }
   });
 

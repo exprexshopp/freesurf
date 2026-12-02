@@ -3,111 +3,404 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FreeSurf — Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<title>{{ s.site_name }} — Console Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0E1116;--card:#161B22;--accent:#00E5C0;--accent2:#7C5CFF;
-        --text:#E6EDF3;--muted:#8B949E;--border:#21262D;--danger:#FF6B6B}
+  :root{--bg:#0B0F17;--card:#131A26;--card2:#0D131D;--accent:#00E5C0;--accent2:#7C5CFF;
+        --text:#EDF2F7;--muted:#8B97A8;--border:#222C3D;--danger:#FF6B6B;--warn:#F6AD55}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding:20px}
-  .wrap{max-width:1100px;margin:0 auto}
-  header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}
-  h1{font-size:20px;font-weight:800}
-  h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));
-          -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .actions{display:flex;gap:10px;flex-wrap:wrap}
-  .btn{padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:600;
-       border:1px solid var(--border);color:var(--text);background:var(--card);cursor:pointer;transition:opacity .2s}
-  .btn:hover{opacity:.85}
-  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04120F;border:none}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding:20px 16px 40px}
+  .wrap{max-width:1160px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px;
+         padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .title-box h1{font-size:20px;font-weight:800}
+  .title-box h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));
+                     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .title-box p{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{padding:9px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:600;
+       border:1px solid var(--border);color:var(--text);background:var(--card);cursor:pointer;transition:opacity .2s;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{opacity:.88}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04120F;border:none;font-weight:700}
   .btn-danger{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.4);color:#FF9B9B}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
-  .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .btn-sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  .flash{padding:11px 14px;border-radius:11px;font-size:13px;margin-bottom:16px;
+         background:rgba(0,229,192,.12);border:1px solid rgba(0,229,192,.38);color:var(--accent)}
+  .vercel-note{padding:11px 14px;border-radius:11px;font-size:12.5px;margin-bottom:16px;
+               background:rgba(246,173,85,.1);border:1px solid rgba(246,173,85,.35);color:#FBD38D;line-height:1.45}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px}
   .stat b{display:block;font-size:22px;font-weight:800;color:var(--accent)}
-  .stat small{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+  .stat small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:10px}
+  .tab{padding:9px 15px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;
+       color:var(--muted);background:transparent;border:1px solid transparent}
+  .tab.active{color:var(--text);background:var(--card);border-color:var(--border)}
+  .panel{display:none}
+  .panel.active{display:block}
+  .grid-config{display:grid;grid-template-columns:1.35fr .95fr;gap:18px;align-items:start}
+  @media(max-width:900px){.grid-config{grid-template-columns:1fr}}
+  .box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+  .box h2{font-size:14.5px;font-weight:800;margin-bottom:4px;color:var(--text)}
+  .box .desc{font-size:12.5px;color:var(--muted);margin-bottom:15px}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){.row-2{grid-template-columns:1fr}}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  .field input[type="text"],.field input[type="url"],.field input[type="number"],.field select,.field textarea{
+    width:100%;padding:10px 12px;background:var(--card2);border:1px solid var(--border);
+    border-radius:10px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none}
+  .field textarea{min-height:84px;resize:vertical;line-height:1.45}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .inline-input{display:flex;gap:8px}
+  .inline-input input{flex:1}
+  .check-line{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:13px;cursor:pointer}
+  .check-line input{width:16px;height:16px;accent-color:var(--accent)}
+  .preview-sticky{position:sticky;top:16px}
+  .preview-card{background:#0E141E;border:1px solid var(--border);border-radius:16px;padding:16px}
+  .preview-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px}
+  .preview-pill{background:rgba(0,229,192,.1);border:1px solid rgba(0,229,192,.3);padding:3px 9px;border-radius:999px;font-size:11px;color:var(--accent)}
+  .preview-block{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px}
+  .preview-block h4{font-size:14px;font-weight:700;margin-bottom:5px}
+  .preview-block p{font-size:12px;color:var(--muted);line-height:1.45}
+  .preview-btn{margin-top:10px;padding:9px;border-radius:9px;text-align:center;font-weight:700;font-size:12.5px;
+               background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04120F}
   form.search{display:flex;gap:8px;margin-bottom:14px}
   form.search input{flex:1;padding:10px 12px;background:var(--card);border:1px solid var(--border);
                     border-radius:10px;color:var(--text);font-size:13px;outline:none}
-  form.search input:focus{border-color:var(--accent)}
   table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);
         border-radius:12px;overflow:hidden;font-size:13px}
-  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}
   th{background:#0D1117;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
-  tr:last-child td{border-bottom:none}
-  td.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)}
+  td.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);word-break:break-all}
   td.small{font-size:11.5px;color:var(--muted)}
-  .empty{padding:30px;text-align:center;color:var(--muted)}
-  @media(max-width:640px){
-    table,thead,tbody,th,td,tr{display:block}
-    thead{display:none}
-    tr{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;padding:10px}
-    td{border:none;padding:6px 4px;display:flex;gap:10px}
-    td::before{content:attr(data-label);font-weight:700;color:var(--muted);
-               min-width:90px;font-size:11px;text-transform:uppercase}
-  }
+  .empty{padding:30px;text-align:center;color:var(--muted);background:var(--card);border-radius:12px;border:1px solid var(--border)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>FreeSurf <span>Admin</span></h1>
+    <div class="title-box">
+      <h1>{{ s.site_name }} <span>Admin</span></h1>
+      <p>Configuration du portail communautaire et gestion des clés NPV Tunnel</p>
+    </div>
     <div class="actions">
-      <a href="{{ url_for('export_txt') }}" class="btn btn-primary">Exporter .txt</a>
+      <a href="{{ url_for('index') }}" target="_blank" class="btn">Voir le site ↗</a>
+      <a href="{{ url_for('export_config') }}" class="btn">Sauvegarde JSON</a>
+      <a href="{{ url_for('export_txt') }}" class="btn">Exporter clés .txt</a>
       <a href="{{ url_for('logout') }}" class="btn btn-danger">Déconnexion</a>
     </div>
   </header>
 
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="flash">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if is_vercel %}
+  <div class="vercel-note">
+    <strong>Environnement Vercel détecté :</strong> SQLite utilise <code>/tmp</code> (stockage temporaire serverless). Pour conserver durablement la configuration et les clés entre les redémarrages Vercel, connectez une base externe (ex. Turso / PostgreSQL).
+  </div>
+  {% endif %}
+
   <div class="stats">
     <div class="stat">
+      <b>{{ displayed_count }}</b>
+      <small>Compteur affiché ({{ s.counter_mode }})</small>
+    </div>
+    <div class="stat">
       <b>{{ total }}</b>
-      <small>Total soumissions</small>
+      <small>Clés enregistrées en base</small>
     </div>
     <div class="stat">
       <b>{{ unique_keys }}</b>
-      <small>Clés uniques</small>
+      <small>Clés publiques uniques</small>
     </div>
   </div>
 
-  <form class="search" method="GET" action="{{ url_for('admin') }}">
-    <input type="text" name="q" value="{{ q }}" placeholder="Rechercher une clé publique...">
-    <button type="submit" class="btn">Rechercher</button>
-    {% if q %}
-      <a href="{{ url_for('admin') }}" class="btn">Effacer</a>
-    {% endif %}
-  </form>
+  <nav class="tabs">
+    <a href="{{ url_for('admin', tab='config') }}" class="tab {{ 'active' if tab == 'config' else '' }}">Configuration & Liens</a>
+    <a href="{{ url_for('admin', tab='keys') }}" class="tab {{ 'active' if tab == 'keys' else '' }}">Clés enregistrées ({{ total }})</a>
+  </nav>
 
-  {% if rows %}
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Clé publique</th>
-        <th>Date</th>
-        <th>IP</th>
-        <th>User-Agent</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for r in rows %}
-      <tr>
-        <td data-label="ID">{{ r['id'] }}</td>
-        <td class="mono" data-label="Clé">{{ r['public_key'] }}</td>
-        <td class="small" data-label="Date">{{ r['created_at'] }}</td>
-        <td class="small" data-label="IP">{{ r['ip_address'] or '-' }}</td>
-        <td class="small" data-label="UA">{{ r['user_agent'] or '-' }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <div class="empty">
-    {% if q %}
-      Aucun résultat pour « {{ q }} »
+  <!-- ONGLET 1 : CONFIGURATION DU PORTAIL -->
+  <section class="panel {{ 'active' if tab == 'config' else '' }}">
+    <div class="grid-config">
+      <form method="POST" action="{{ url_for('update_settings') }}" id="configForm">
+        <!-- Bloc A : Communauté & Lien WhatsApp -->
+        <div class="box">
+          <h2>1. Communauté, lien WhatsApp & compteur</h2>
+          <p class="desc">Personnalisez le lien d'invitation du groupe, le badge supérieur et le compteur affiché.</p>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="site_name">Nom du site</label>
+              <input type="text" id="site_name" name="site_name" value="{{ s.site_name }}" data-prev="prevSiteName">
+            </div>
+            <div class="field">
+              <label for="group_badge_label">Badge groupe</label>
+              <input type="text" id="group_badge_label" name="group_badge_label" value="{{ s.group_badge_label }}" data-prev="prevBadge">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="whatsapp_url">Lien du groupe WhatsApp (ou communauté)</label>
+            <div class="inline-input">
+              <input type="url" id="whatsapp_url" name="whatsapp_url" value="{{ s.whatsapp_url }}" placeholder="https://chat.whatsapp.com/...">
+              <button type="button" class="btn btn-sm" onclick="testGroupLink()">Tester</button>
+              <button type="button" class="btn btn-sm" onclick="copyGroupLink()">Copier</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="backup_group_url">Lien de secours optionnel (si le lien principal expire)</label>
+            <input type="url" id="backup_group_url" name="backup_group_url" value="{{ s.backup_group_url }}" placeholder="https://t.me/... ou second lien WhatsApp">
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="community_title">Titre du bloc communauté</label>
+              <input type="text" id="community_title" name="community_title" value="{{ s.community_title }}" data-prev="prevCommTitle">
+            </div>
+            <div class="field">
+              <label for="community_btn_label">Texte du bouton rejoindre</label>
+              <input type="text" id="community_btn_label" name="community_btn_label" value="{{ s.community_btn_label }}" data-prev="prevCommBtn">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="community_subtitle">Message d'invitation communauté</label>
+            <input type="text" id="community_subtitle" name="community_subtitle" value="{{ s.community_subtitle }}" data-prev="prevCommSub">
+          </div>
+
+          <label class="check-line">
+            <input type="checkbox" name="community_enabled" {{ 'checked' if s.community_enabled == '1' else '' }}>
+            Afficher le bloc communauté sur la page d'accueil
+          </label>
+
+          <div class="row-2" style="margin-top:12px">
+            <div class="field">
+              <label for="counter_mode">Mode du compteur</label>
+              <select id="counter_mode" name="counter_mode">
+                <option value="auto" {{ 'selected' if s.counter_mode == 'auto' else '' }}>Automatique (Base + décalage initial)</option>
+                <option value="manual" {{ 'selected' if s.counter_mode == 'manual' else '' }}>Manuel fixe</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="counter_suffix">Libellé après le chiffre</label>
+              <input type="text" id="counter_suffix" name="counter_suffix" value="{{ s.counter_suffix }}">
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="counter_offset">Décalage initial (mode auto, ex: 282)</label>
+              <input type="number" id="counter_offset" name="counter_offset" value="{{ s.counter_offset }}">
+            </div>
+            <div class="field">
+              <label for="counter_manual_value">Valeur fixe (mode manuel)</label>
+              <input type="number" id="counter_manual_value" name="counter_manual_value" value="{{ s.counter_manual_value }}">
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloc B : Formulaire NPV Tunnel -->
+        <div class="box">
+          <h2>2. Formulaire NPV Tunnel & Validation des clés</h2>
+          <p class="desc">Configurez les textes du formulaire et le contrôle de longueur des clés publiques.</p>
+
+          <div class="field">
+            <label for="hero_title">Titre principal</label>
+            <input type="text" id="hero_title" name="hero_title" value="{{ s.hero_title }}" data-prev="prevHeroTitle">
+          </div>
+
+          <div class="field">
+            <label for="hero_subtitle">Description sous le titre</label>
+            <textarea id="hero_subtitle" name="hero_subtitle" data-prev="prevHeroSub">{{ s.hero_subtitle }}</textarea>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="form_section_title">Badge de section</label>
+              <input type="text" id="form_section_title" name="form_section_title" value="{{ s.form_section_title }}">
+            </div>
+            <div class="field">
+              <label for="form_field_label">Libellé du champ de saisie</label>
+              <input type="text" id="form_field_label" name="form_field_label" value="{{ s.form_field_label }}">
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="paste_btn_label">Bouton Coller</label>
+              <input type="text" id="paste_btn_label" name="paste_btn_label" value="{{ s.paste_btn_label }}">
+            </div>
+            <div class="field">
+              <label for="submit_btn_label">Bouton d'envoi</label>
+              <input type="text" id="submit_btn_label" name="submit_btn_label" value="{{ s.submit_btn_label }}" data-prev="prevSubmitBtn">
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="key_length">Longueur attendue d'une clé (caractères)</label>
+              <input type="number" id="key_length" name="key_length" value="{{ s.key_length }}">
+            </div>
+            <div class="field">
+              <label for="key_hint">Indication sous le champ</label>
+              <input type="text" id="key_hint" name="key_hint" value="{{ s.key_hint }}">
+            </div>
+          </div>
+
+          <label class="check-line">
+            <input type="checkbox" name="enforce_key_length" {{ 'checked' if s.enforce_key_length == '1' else '' }}>
+            Refuser automatiquement les clés qui n'ont pas la longueur exacte ({{ s.key_length }} caractères)
+          </label>
+          <label class="check-line">
+            <input type="checkbox" name="allow_duplicates" {{ 'checked' if s.allow_duplicates == '1' else '' }}>
+            Autoriser l'enregistrement des clés en doublon
+          </label>
+
+          <div class="field" style="margin-top:10px">
+            <label for="security_note">Note de confidentialité</label>
+            <input type="text" id="security_note" name="security_note" value="{{ s.security_note }}">
+          </div>
+        </div>
+
+        <!-- Bloc C : Guide, Bannière & Pied de page -->
+        <div class="box">
+          <h2>3. Guide pas à pas, bannière d'annonce & pied de page</h2>
+          <p class="desc">Éditez les étapes d'aide (une ligne = une étape) et les mentions du bas de page.</p>
+
+          <div class="field">
+            <label for="guide_title">Titre du guide</label>
+            <input type="text" id="guide_title" name="guide_title" value="{{ s.guide_title }}">
+          </div>
+
+          <div class="field">
+            <label for="guide_steps">Étapes (une étape par ligne)</label>
+            <textarea id="guide_steps" name="guide_steps">{{ s.guide_steps }}</textarea>
+          </div>
+
+          <label class="check-line">
+            <input type="checkbox" name="announcement_enabled" {{ 'checked' if s.announcement_enabled == '1' else '' }}>
+            Activer une bannière d'annonce en haut de page
+          </label>
+          <div class="field">
+            <label for="announcement_text">Texte de la bannière (ex. nouvelle config disponible)</label>
+            <input type="text" id="announcement_text" name="announcement_text" value="{{ s.announcement_text }}" placeholder="Nouvelle configuration NPV Tunnel disponible dans le groupe !">
+          </div>
+
+          <div class="field">
+            <label for="footer_text">Pied de page</label>
+            <input type="text" id="footer_text" name="footer_text" value="{{ s.footer_text }}" data-prev="prevFooter">
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <button type="submit" class="btn btn-primary">Enregistrer la configuration</button>
+            <button type="submit" formaction="{{ url_for('reset_settings') }}" class="btn" onclick="return confirm('Restaurer les textes et réglages par défaut ?')">Réinitialiser</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Colonne droite : Aperçu structuré en direct -->
+      <aside class="preview-sticky">
+        <div class="preview-card">
+          <div class="preview-top">
+            <strong id="prevSiteName">{{ s.site_name }}</strong>
+            <span class="preview-pill"><span id="prevBadge">{{ s.group_badge_label }}</span> · {{ displayed_count }} {{ s.counter_suffix }}</span>
+          </div>
+
+          <div class="preview-block">
+            <h4 id="prevHeroTitle">{{ s.hero_title }}</h4>
+            <p id="prevHeroSub">{{ s.hero_subtitle }}</p>
+            <div class="preview-btn" id="prevSubmitBtn">{{ s.submit_btn_label }}</div>
+          </div>
+
+          <div class="preview-block">
+            <h4 id="prevCommTitle">{{ s.community_title }}</h4>
+            <p id="prevCommSub">{{ s.community_subtitle }}</p>
+            <div class="preview-btn" id="prevCommBtn">{{ s.community_btn_label }}</div>
+          </div>
+
+          <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px" id="prevFooter">{{ s.footer_text }}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ONGLET 2 : LISTE DES CLÉS -->
+  <section class="panel {{ 'active' if tab == 'keys' else '' }}">
+    <form class="search" method="GET" action="{{ url_for('admin') }}">
+      <input type="hidden" name="tab" value="keys">
+      <input type="text" name="q" value="{{ q }}" placeholder="Rechercher une clé publique...">
+      <button type="submit" class="btn">Rechercher</button>
+      {% if q %}
+        <a href="{{ url_for('admin', tab='keys') }}" class="btn">Effacer</a>
+      {% endif %}
+    </form>
+
+    {% if rows %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Clé publique</th>
+          <th>Date</th>
+          <th>IP</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r['id'] }}</td>
+          <td class="mono">{{ r['public_key'] }}</td>
+          <td class="small">{{ r['created_at'] }}</td>
+          <td class="small">{{ r['ip_address'] or '-' }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_key', key_id=r['id']) }}" onsubmit="return confirm('Supprimer cette clé ?')">
+              <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
     {% else %}
-      Aucune soumission pour le moment.
+    <div class="empty">
+      {% if q %}
+        Aucun résultat pour « {{ q }} »
+      {% else %}
+        Aucune soumission enregistrée pour le moment.
+      {% endif %}
+    </div>
     {% endif %}
-  </div>
-  {% endif %}
+  </section>
 </div>
+
+<script>
+  document.querySelectorAll('[data-prev]').forEach(el => {
+    const target = document.getElementById(el.dataset.prev);
+    if (!target) return;
+    el.addEventListener('input', () => {
+      target.textContent = el.value;
+    });
+  });
+
+  function testGroupLink() {
+    const url = document.getElementById('whatsapp_url').value.trim();
+    if (!url) return alert("Veuillez saisir un lien d'invitation d'abord.");
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  async function copyGroupLink() {
+    const url = document.getElementById('whatsapp_url').value.trim();
+    if (!url) return;
+    await navigator.clipboard.writeText(url);
+    alert("Lien copié dans le presse-papiers.");
+  }
+</script>
 </body>
 </html>
