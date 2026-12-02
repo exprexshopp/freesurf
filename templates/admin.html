@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreeSurf — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0E1116;--card:#161B22;--accent:#00E5C0;--accent2:#7C5CFF;
+        --text:#E6EDF3;--muted:#8B949E;--border:#21262D;--danger:#FF6B6B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding:20px}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}
+  h1{font-size:20px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));
+          -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:600;
+       border:1px solid var(--border);color:var(--text);background:var(--card);cursor:pointer;transition:opacity .2s}
+  .btn:hover{opacity:.85}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04120F;border:none}
+  .btn-danger{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.4);color:#FF9B9B}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .stat b{display:block;font-size:22px;font-weight:800;color:var(--accent)}
+  .stat small{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+  form.search{display:flex;gap:8px;margin-bottom:14px}
+  form.search input{flex:1;padding:10px 12px;background:var(--card);border:1px solid var(--border);
+                    border-radius:10px;color:var(--text);font-size:13px;outline:none}
+  form.search input:focus{border-color:var(--accent)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);
+        border-radius:12px;overflow:hidden;font-size:13px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  th{background:#0D1117;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  tr:last-child td{border-bottom:none}
+  td.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)}
+  td.small{font-size:11.5px;color:var(--muted)}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  @media(max-width:640px){
+    table,thead,tbody,th,td,tr{display:block}
+    thead{display:none}
+    tr{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;padding:10px}
+    td{border:none;padding:6px 4px;display:flex;gap:10px}
+    td::before{content:attr(data-label);font-weight:700;color:var(--muted);
+               min-width:90px;font-size:11px;text-transform:uppercase}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>FreeSurf <span>Admin</span></h1>
+    <div class="actions">
+      <a href="{{ url_for('export_txt') }}" class="btn btn-primary">Exporter .txt</a>
+      <a href="{{ url_for('logout') }}" class="btn btn-danger">Déconnexion</a>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <b>{{ total }}</b>
+      <small>Total soumissions</small>
+    </div>
+    <div class="stat">
+      <b>{{ unique_keys }}</b>
+      <small>Clés uniques</small>
+    </div>
+  </div>
+
+  <form class="search" method="GET" action="{{ url_for('admin') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Rechercher une clé publique...">
+    <button type="submit" class="btn">Rechercher</button>
+    {% if q %}
+      <a href="{{ url_for('admin') }}" class="btn">Effacer</a>
+    {% endif %}
+  </form>
+
+  {% if rows %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Clé publique</th>
+        <th>Date</th>
+        <th>IP</th>
+        <th>User-Agent</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td data-label="ID">{{ r['id'] }}</td>
+        <td class="mono" data-label="Clé">{{ r['public_key'] }}</td>
+        <td class="small" data-label="Date">{{ r['created_at'] }}</td>
+        <td class="small" data-label="IP">{{ r['ip_address'] or '-' }}</td>
+        <td class="small" data-label="UA">{{ r['user_agent'] or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    {% if q %}
+      Aucun résultat pour « {{ q }} »
+    {% else %}
+      Aucune soumission pour le moment.
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>
